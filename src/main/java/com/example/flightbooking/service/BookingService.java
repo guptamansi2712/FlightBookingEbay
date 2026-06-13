@@ -6,6 +6,7 @@ import com.example.flightbooking.model.Flight;
 import com.example.flightbooking.repository.InMemoryBookingRepository;
 import com.example.flightbooking.repository.InMemoryFlightRepository;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -21,20 +22,24 @@ public class BookingService {
 	}
 
 	public Booking bookFlight(BookingRequest request) {
-		Flight flight = flightRepository.findByFlightNumber(request.flightNumber())
-				.orElseThrow(() -> new FlightNotFoundException("Flight " + request.flightNumber() + " was not found"));
+		Objects.requireNonNull(request, "booking request must not be null");
 
-		if (!flight.reserveSeats(request.seatCount())) {
-			throw new NotEnoughSeatsException("Flight " + request.flightNumber()
+		String flightNumber = request.flightNumber().trim().toUpperCase();
+		Flight flight = flightRepository.findByFlightNumber(flightNumber)
+				.orElseThrow(() -> new FlightNotFoundException("Flight " + flightNumber + " was not found"));
+
+		int seatCount = request.seatCount();
+		if (!flight.reserveSeats(seatCount)) {
+			throw new NotEnoughSeatsException("Flight " + flightNumber
 					+ " has only " + flight.availableSeats() + " seats available");
 		}
 
 		Booking booking = new Booking(
 				UUID.randomUUID().toString(),
-				request.flightNumber(),
-				request.passengerName(),
-				request.passengerEmail(),
-				request.seatCount(),
+				flightNumber,
+				request.passengerName().trim(),
+				request.passengerEmail().trim(),
+				seatCount,
 				Instant.now()
 		);
 		return bookingRepository.save(booking);

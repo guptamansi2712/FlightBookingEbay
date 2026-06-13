@@ -5,6 +5,7 @@ import com.example.flightbooking.service.NotEnoughSeatsException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -30,6 +31,11 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(NotEnoughSeatsException.class)
 	public ResponseEntity<ErrorResponse> handleNotEnoughSeats(NotEnoughSeatsException exception) {
 		return error(HttpStatus.CONFLICT, List.of(exception.getMessage()));
+	}
+
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<ErrorResponse> handleUnreadableJson() {
+		return error(HttpStatus.BAD_REQUEST, List.of("Request body must be valid JSON"));
 	}
 
 	private ResponseEntity<ErrorResponse> error(HttpStatus status, List<String> messages) {
